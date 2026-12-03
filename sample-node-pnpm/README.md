@@ -16,7 +16,7 @@ Run Locally:
 
 Run Locally with Buildpacks & Docker:
 ```
-pack build --builder=gcr.io/buildpacks/builder:google-22 sample-node-pnpm
+pack build --builder=gcr.io/buildpacks/builder:google-24 sample-node-pnpm
 docker run -it -ePORT=8080 -p8080:8080 sample-node-pnpm
 ```
 

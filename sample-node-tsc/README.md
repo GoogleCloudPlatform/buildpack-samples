@@ -15,7 +15,7 @@ Run Locally:
 
 Run Locally with Buildpacks & Docker:
 ```
-pack build --builder=gcr.io/buildpacks/builder sample-node-tsc
+pack build --builder=gcr.io/buildpacks/builder:google-24 sample-node-tsc
 docker run -it -p8080:8080 sample-node-tsc
 ```
 

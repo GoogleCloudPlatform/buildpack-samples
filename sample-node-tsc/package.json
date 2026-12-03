@@ -2,21 +2,21 @@
   "name": "sample-node",
   "version": "0.0.1",
   "dependencies": {
-    "express": "4.18.2"
+    "express": "^4.21.2"
   },
   "devDependencies": {
     "@types/express": "4.17.11",
-    "@types/node": "14.14.37",
+    "@types/node": "^24.0.0",
     "concurrently": "latest",
     "nodemon": "latest",
-    "typescript": "4.2.3"
+    "typescript": "^5.7.0"
   },
   "scripts": {
-    "postinstall": "tsc --build",
     "dev": "concurrently \"tsc -w\" \"nodemon dist/web.js\"",
-    "start": "node dist/web.js"
+    "start": "node dist/web.js",
+    "build": "tsc"
   },
   "engines": {
-    "node": "16.18.1"
+    "node": ">=24"
   }
 }

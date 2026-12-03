@@ -1,3 +1,5 @@
-[[build.env]]
-name = "GOOGLE_FUNCTION_TARGET"
-value = "helloWorld"
+[_]
+schema-version = "0.2"
+
+[build]
+builder = "gcr.io/buildpacks/builder:google-24"

@@ -1,3 +1,5 @@
-[build]
-builder = "gcr.io/buildpacks/builder:google-22"
+[_]
+schema-version = "0.2"
 
+[build]
+builder = "gcr.io/buildpacks/builder:google-24"

@@ -1,0 +1,13 @@
+{
+  "name": "sample-functions-framework-node",
+  "version": "0.0.1",
+  "dependencies": {
+    "@google-cloud/functions-framework": "^3.4.0"
+  },
+  "scripts": {
+    "start": "functions-framework --target=helloWorld"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

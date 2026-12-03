@@ -1,3 +1,5 @@
-[[build.env]]
-name = "NODE_ENV"
-value = "development"
+[_]
+schema-version = "0.2"
+
+[build]
+builder = "gcr.io/buildpacks/builder:google-24"

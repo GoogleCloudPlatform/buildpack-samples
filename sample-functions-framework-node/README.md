@@ -11,7 +11,7 @@ Run Locally:
 
 Run Locally with Buildpacks & Docker:
 ```
-pack build --builder=gcr.io/buildpacks/builder sample-functions-framework-node
+pack build --builder=gcr.io/buildpacks/builder:google-24 sample-functions-framework-node
 docker run -it -ePORT=8080 -p8080:8080 sample-functions-framework-node
 ```
 
