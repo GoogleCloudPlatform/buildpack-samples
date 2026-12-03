@@ -4,7 +4,7 @@
   "description": "A Node.js app using express and pnpm.",
   "main": "index.js",
   "engines": {
-    "node": ">=24",
+    "node": "26.x",
     "pnpm": ">=9"
   },
   "scripts": {

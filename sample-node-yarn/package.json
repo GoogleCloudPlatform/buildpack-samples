@@ -1,5 +1,5 @@
 {
-  "name": "sample-node",
+  "name": "sample-node-yarn",
   "version": "0.0.1",
   "dependencies": {
     "express": "^4.21.2"
@@ -8,6 +8,6 @@
     "start": "node web.js"
   },
   "engines": {
-    "node": ">=24"
+    "node": "26.x"
   }
 }

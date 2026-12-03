@@ -1,5 +1,10 @@
 [_]
 schema-version = "0.2"
 
-[build]
+[io.buildpacks]
 builder = "gcr.io/buildpacks/builder:google-24"
+exclude = [
+    "README.md",
+    ".git",
+    "node_modules",
+]
