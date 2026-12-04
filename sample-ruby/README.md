@@ -1,27 +1,47 @@
 Sample Ruby
 -----------
 
-Run Locally:
-1. [Install Ruby](https://www.ruby-lang.org/en/documentation/installation/)
-1. Install [Bundler](https://bundler.io/)
-    ```
-    gem install bundler
-    ```
-1. Install application dependencies
-    ```
-    bundle install
-    ```
-1. Run the server locally:
-    ```
-    ruby app.rb -p 8080
-    ```
+Run all commands from this `sample-ruby` directory:
 
-Run Locally with Buildpacks & Docker:
-```
-pack build --builder=gcr.io/buildpacks/builder sample-ruby
-docker run -it -ePORT=8080 -p8080:8080 sample-ruby
+```sh
+cd sample-ruby
 ```
 
-Run on Cloud Run:
+### Run locally with Ruby
 
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run)
+Install [Ruby 3.4](https://www.ruby-lang.org/en/documentation/installation/) and [Bundler](https://bundler.io/), then install dependencies and start the server:
+
+```sh
+gem install bundler
+bundle install
+bundle exec rackup -p 8080 -o 0.0.0.0
+```
+
+Open http://localhost:8080 in your browser.
+
+### Build and run locally with Buildpacks
+
+Install [Docker](https://docs.docker.com/get-docker/) and the [`pack` CLI](https://buildpacks.io/docs/tools/pack/), then build and run the container image:
+
+```sh
+pack config trusted-builders add gcr.io/buildpacks/builder:google-24
+pack build --builder=gcr.io/buildpacks/builder:google-24 --path . sample-ruby
+docker run --rm -e PORT=8080 -p 8080:8080 sample-ruby
+```
+
+> **Note:** On Apple Silicon (`arm64`) Macs, pass `--platform linux/amd64` to `pack build`, or build remotely using Cloud Run below.
+
+### Deploy from source on Cloud Run
+
+Ensure your Google Cloud project meets the [Cloud Run source deployment prerequisites](https://cloud.google.com/run/docs/deploying-source-code), then deploy with authenticated access and test via the local proxy:
+
+```sh
+gcloud run deploy sample-ruby \
+  --source . \
+  --region=us-central1 \
+  --no-allow-unauthenticated
+
+gcloud run services proxy sample-ruby --region=us-central1
+```
+
+[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/GoogleCloudPlatform/buildpack-samples.git&dir=sample-ruby)
