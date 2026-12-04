@@ -1,52 +1,45 @@
-Java - Spring Boot
-------------------
+Sample Java Spring Boot Gradle
+------------------------------
 
-## Run Locally:
-1. Start the local server: `./gradlew bootRun`
-1. (Optional) To enable auto-reload, in another terminal / shell: `./gradlew -t classes`
-1. Open: [localhost:8080](http://localhost:8080)
+Run all commands from this `sample-java-springboot-gradle` directory:
 
-## Deploy on Cloud Run (with a couple clicks):
-[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run)
+```sh
+cd sample-java-springboot-gradle
+```
 
-## Run on Google Cloud Run (with the command line):
+### Run locally with Java
 
-1. [Install & setup gcloud](https://cloud.google.com/sdk/install)
+Install [Java 25](https://adoptium.net/) and [Gradle](https://gradle.org/install/), then start the server:
 
-1. Enable the Container, Container Registry, Cloud Build, and Cloud Run APIs:
-    ```
-    gcloud services enable container.googleapis.com containerregistry.googleapis.com cloudbuild.googleapis.com run.googleapis.com
-    ```
+```sh
+gradle bootRun
+```
 
-1. Build the container image on Cloud Build using Buildpacks, storing the image on Google Container Registry:
-    ```
-    export PROJECT_ID=YOUR_GCP_PROJECT_ID
-    gcloud builds submit --pack=image=gcr.io/$PROJECT_ID/sample-java-springboot-gradle
-    ```
+Open http://localhost:8080 in your browser.
 
-1. Deploy on Google Cloud Run:
-    ```
-    gcloud run deploy \
-      --image=gcr.io/$PROJECT_ID/sample-java-springboot-gradle \
-      --platform=managed \
-      --allow-unauthenticated \
-      --project=$PROJECT_ID \
-      --region=us-central1 \
-      sample-java-springboot-gradle
-    ```
+### Build and run locally with Buildpacks
 
-## Local Docker Build & Run
+Install [Docker](https://docs.docker.com/get-docker/) and the [`pack` CLI](https://buildpacks.io/docs/tools/pack/), then build and run the container image:
 
-1. [Install Docker](https://docs.docker.com/get-docker/)
+```sh
+pack config trusted-builders add gcr.io/buildpacks/builder:google-24
+pack build --builder=gcr.io/buildpacks/builder:google-24 --path . sample-java-springboot-gradle
+docker run --rm -e PORT=8080 -p 8080:8080 sample-java-springboot-gradle
+```
 
-1. Build the image
-    ```
-    ./gradlew bootBuildImage --builder=gcr.io/buildpacks/builder:v1 --imageName=sample-java-springboot-gradle
-    ```
+> **Note:** On Apple Silicon (`arm64`) Macs, pass `--platform linux/amd64` to `pack build`, or build remotely using Cloud Run below.
 
-1. Run image:
-    ```
-    docker run -p8080:8080 sample-java-springboot-gradle
-    ```
+### Deploy from source on Cloud Run
 
-1. Open: [localhost:8080](http://localhost:8080)
+Ensure your Google Cloud project meets the [Cloud Run source deployment prerequisites](https://cloud.google.com/run/docs/deploying-source-code), then deploy with authenticated access and test via the local proxy:
+
+```sh
+gcloud run deploy sample-java-springboot-gradle \
+  --source . \
+  --region=us-central1 \
+  --no-allow-unauthenticated
+
+gcloud run services proxy sample-java-springboot-gradle --region=us-central1
+```
+
+[![Run on Google Cloud](https://deploy.cloud.run/button.svg)](https://deploy.cloud.run?git_repo=https://github.com/GoogleCloudPlatform/buildpack-samples.git&dir=sample-java-springboot-gradle)
