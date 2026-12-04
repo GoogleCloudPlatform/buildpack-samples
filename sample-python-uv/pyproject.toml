@@ -1,0 +1,9 @@
+[project]
+name = "sample-python-uv"
+version = "0.1.0"
+description = "A minimal Flask app built with uv and Google Cloud Buildpacks."
+requires-python = ">=3.13"
+dependencies = [
+    "flask==3.1.3",
+    "gunicorn==27.0.1",
+]
