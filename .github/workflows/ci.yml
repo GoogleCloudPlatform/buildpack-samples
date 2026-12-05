@@ -28,8 +28,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Run validation script unit tests
+        run: python3 -B -m unittest discover -s .github/scripts/validation -p '*_test.py' -v
+
       - name: Run sample policy checks
-        run: python3 .github/scripts/validation/lint_samples.py
+        run: python3 -B .github/scripts/validation/lint_samples.py
 
   discover:
     name: Discover enabled samples
