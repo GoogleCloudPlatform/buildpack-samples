@@ -79,6 +79,18 @@ jobs:
       - name: Setup pack CLI
         uses: buildpacks/github-actions/setup-pack@7078125d8e32d4e192e8d06eefc2fc3a76eb16ad # v6.2.5
 
+      - name: Disable Docker containerd image store for pack export
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp)"
+          if [ -f /etc/docker/daemon.json ]; then
+            jq '.features = (.features // {}) + {"containerd-snapshotter": false}' /etc/docker/daemon.json > "$TMP"
+          else
+            printf '{"features":{"containerd-snapshotter":false}}\n' > "$TMP"
+          fi
+          sudo mv "$TMP" /etc/docker/daemon.json
+          sudo systemctl restart docker
+
       - name: Build sample image with pack
         env:
           SAMPLE: ${{ matrix.sample }}
