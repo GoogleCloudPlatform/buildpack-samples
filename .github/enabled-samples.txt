@@ -1,0 +1,3 @@
+# Samples enabled for CI policy lint and Buildpacks smoke testing.
+# Add each modernized sample here as its google-24 PR lands on master.
+sample-python
