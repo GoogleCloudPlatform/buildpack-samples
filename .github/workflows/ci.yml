@@ -1,0 +1,142 @@
+name: Buildpack Samples CI
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  schedule:
+    # Weekly Monday 08:00 UTC check to catch upstream google-24 builder regressions.
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  policy-lint:
+    name: Policy lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run sample policy checks
+        run: python3 .github/scripts/validation/lint_samples.py
+
+  discover:
+    name: Discover enabled samples
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      samples: ${{ steps.discover.outputs.samples }}
+      has_samples: ${{ steps.discover.outputs.has_samples }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Determine enabled samples to smoke test
+        id: discover
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          SAMPLES="$(python3 .github/scripts/validation/discover_samples.py --event "$EVENT_NAME" --base-sha "$BASE_SHA")"
+          echo "samples=${SAMPLES}" >> "$GITHUB_OUTPUT"
+          if [ "$SAMPLES" = "[]" ]; then
+            echo "has_samples=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_samples=true" >> "$GITHUB_OUTPUT"
+          fi
+          echo "Selected enabled samples: ${SAMPLES}"
+
+  smoke:
+    name: Smoke (${{ matrix.sample }})
+    needs:
+      - policy-lint
+      - discover
+    if: needs.discover.outputs.has_samples == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJson(needs.discover.outputs.samples) }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pack CLI
+        uses: buildpacks/github-actions/setup-pack@7078125d8e32d4e192e8d06eefc2fc3a76eb16ad # v6.2.5
+
+      - name: Build sample image with pack
+        env:
+          SAMPLE: ${{ matrix.sample }}
+        run: |
+          set -euo pipefail
+          pack config trusted-builders add gcr.io/buildpacks/builder:google-24
+          pack build \
+            --builder=gcr.io/buildpacks/builder:google-24 \
+            --env GOOGLE_NO_CACHE=1 \
+            --path "$SAMPLE" \
+            "${SAMPLE}:ci"
+
+      - name: Run container and verify HTTP 200
+        env:
+          SAMPLE: ${{ matrix.sample }}
+        run: |
+          set -euo pipefail
+          CONTAINER="ci-${SAMPLE}"
+          docker run -d --rm \
+            --name "$CONTAINER" \
+            -e PORT=8080 \
+            -p 127.0.0.1:0:8080 \
+            "${SAMPLE}:ci"
+
+          HOST_PORT="$(docker port "$CONTAINER" 8080/tcp | head -n 1 | awk -F: '{print $NF}')"
+          URL="http://127.0.0.1:${HOST_PORT}/"
+
+          BODY_FILE="$(mktemp)"
+          trap 'rm -f "$BODY_FILE"' EXIT
+
+          STATUS="000"
+          for _ in $(seq 1 30); do
+            STATUS="$(curl -sS -o "$BODY_FILE" -w '%{http_code}' "$URL" || true)"
+            if [ "$STATUS" = "200" ]; then
+              break
+            fi
+            sleep 1
+          done
+
+          echo "HTTP status: ${STATUS}"
+          echo "Response body:"
+          cat "$BODY_FILE"
+          echo ""
+
+          if [ "$STATUS" != "200" ]; then
+            echo "::error::Expected HTTP 200 from ${SAMPLE}, got ${STATUS}"
+            docker logs "$CONTAINER" || true
+            exit 1
+          fi
+
+          if ! grep -Eiq 'hello.*world' "$BODY_FILE"; then
+            echo "::error::Unexpected response body from ${SAMPLE}"
+            docker logs "$CONTAINER" || true
+            exit 1
+          fi
+
+      - name: Clean up container
+        if: always()
+        env:
+          SAMPLE: ${{ matrix.sample }}
+        run: docker rm -f "ci-${SAMPLE}" >/dev/null 2>&1 || true
