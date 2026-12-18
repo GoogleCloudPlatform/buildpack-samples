@@ -1,3 +1,11 @@
-[[build.env]]
-name = "NODE_ENV"
-value = "development"
+[_]
+schema-version = "0.2"
+
+[io.buildpacks]
+builder = "gcr.io/buildpacks/builder:google-24"
+exclude = [
+    "README.md",
+    ".git",
+    "node_modules",
+    "dist",
+]
