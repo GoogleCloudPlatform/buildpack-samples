@@ -13,4 +13,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+require __DIR__ . '/vendor/autoload.php';
+
+use Monolog\Handler\StreamHandler;
+use Monolog\Level;
+use Monolog\Logger;
+
+$log = new Logger('sample-php');
+$log->pushHandler(new StreamHandler('php://stderr', Level::Info));
+$log->info('Handling request');
+
 echo 'hello world!';
